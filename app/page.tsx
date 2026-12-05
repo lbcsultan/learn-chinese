@@ -1,69 +1,59 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Dashboard } from "./Dashboard";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="space-y-8">
+      <section className="rounded-3xl border border-line bg-card p-6 md:p-8">
+        <p className="text-sm text-accent">한국인을 위한 간체자·단어 학습</p>
+        <h1 className="mt-1 text-3xl font-bold leading-snug md:text-4xl">
+          아는 한자로, 간체자를 더 빨리.
+        </h1>
+        <p className="mt-3 max-w-2xl text-ink-2">
+          자주 쓰는 간체자 2,500자와 단어를 한국식 한자(정자)·훈음과 이어서 배워요. 발음은 한글로 먼저, 성조는 색으로 보여 주고,
+          익숙해지면 병음으로 넘어가요.
+        </p>
+        <div className="mt-6 flex flex-wrap items-end gap-6">
+          <Example s="学生" t="學生" ko="쉐" ko2="성" t1={2} t2={1} py="xuéshēng" mean="학생" />
+          <Example s="中国" t="中國" ko="쭝" ko2="꿔" t1={1} t2={2} py="Zhōngguó" mean="중국" />
+          <Example s="银行" t="銀行" ko="인" ko2="항" t1={2} t2={2} py="yínháng" mean="은행" />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </section>
+
+      <Dashboard />
+
+      <section className="grid gap-3 md:grid-cols-3">
+        <Tile href="/guide" title="기초 가이드" desc="병음, 성조, 간체자의 원리부터 차근차근" />
+        <Tile href="/tones" title="성조 훈련" desc="소리를 듣고 성조 색 맞히기" />
+        <Tile href="/tricky" title="헷갈리는 간체자" desc="后·发·面처럼 정자로 짐작하기 어려운 글자" />
+      </section>
     </div>
+  );
+}
+
+function Example({ s, t, ko, ko2, t1, t2, py, mean }: { s: string; t: string; ko: string; ko2: string; t1: number; t2: number; py: string; mean: string }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl bg-paper px-4 py-3">
+      <span className="hanzi text-4xl" lang="zh-CN">{s}</span>
+      <div className="leading-tight">
+        <p className="text-xl font-bold">
+          <span className={`tone-${t1}`}>{ko}</span>
+          <span className={`tone-${t2} ${t2 === 0 ? "text-base font-normal" : ""}`}>{ko2}</span>
+        </p>
+        <p className="text-xs text-ink-3">{py}</p>
+        <p className="text-sm">
+          <span className="hanja" lang="ko">{t}</span> {mean}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Tile({ href, title, desc }: { href: string; title: string; desc: string }) {
+  return (
+    <Link href={href} className="rounded-2xl border border-line bg-card p-5 hover:border-ink-3">
+      <p className="font-bold">{title} →</p>
+      <p className="text-sm text-ink-2">{desc}</p>
+    </Link>
   );
 }

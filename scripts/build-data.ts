@@ -309,10 +309,17 @@ for (const w of words) {
 }
 
 /** "할 위, 다스릴 위, 하여금 위" → "할 위, 다스릴 위" (한자가 섞인 설명은 빼고 앞의 두 개) */
-function shortHun(hun: string, eum: string): string {
+function shortHun(hun: string): string {
   const senses = hun.split(/[,;]/).map((x) => x.trim()).filter((x) => x && !/[㐀-鿿]/.test(x));
-  return senses[0] ?? "";
+  // "배울 학" → "배울" (음은 따로 보여 줌)
+  return (senses[0] ?? "").replace(/\s+[가-힣]$/, "");
 }
+
+// 한국에서 더 널리 쓰는 훈 (사전 첫 훈이 낯선 경우)
+const HUN_OVERRIDE: Record<string, string> = {
+  發: "필", 乾: "마를", 行: "다닐", 的: "과녁", 了: "마칠", 着: "붙을", 著: "나타날", 爲: "할", 為: "할", 會: "모일", 說: "말씀",
+  來: "올", 對: "대할", 時: "때", 後: "뒤", 這: "이", 個: "낱", 們: "들", 國: "나라", 學: "배울", 長: "길",
+};
 
 const RADICAL_SIMPLIFIED = /'/; // kRSUnicode 에서 간화 부수는 ' 표시
 
@@ -328,7 +335,7 @@ for (const r of hskChars) {
   const hun = trads
     .map((t) => {
       const h = mainHunEum(t, [s]);
-      return h ? { t, eum: h.eum, hun: shortHun(h.hun, h.eum) } : null;
+      return h ? { t, eum: h.eum, hun: HUN_OVERRIDE[t] ?? shortHun(h.hun) } : null;
     })
     .filter((x): x is { t: string; eum: string; hun: string } => !!x);
   const manual = charKo[s];
@@ -342,10 +349,15 @@ for (const r of hskChars) {
   const tradsKept = trads.filter((t) => t === s || hun.some((h) => h.t === t) || trads.length === 1);
 
   // 병음
-  let py = singlePinyin.get(s) ?? [];
+  const single = singlePinyin.get(s) ?? [];
   const inWords = [...(charPinyinInWords.get(s) ?? new Map()).entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
-  py = [...new Set([...py, ...inWords])];
+  let py = [...new Set([...single, ...inWords])];
   if (!py.length && u.kMandarin) py = u.kMandarin.split(/\s+/);
+  // 경성 읽기는 같은 소리의 성조 있는 읽기가 있으면 뺀다 (头发 tóufa 의 fa 등)
+  py = py.filter((p, _, all) => {
+    const x = parseSyllable(p);
+    return x.tone !== 0 || single.includes(p) || !all.some((q) => q !== p && parseSyllable(q).plain === x.plain);
+  });
 
   let st: CharEntry["st"] = "other";
   const nonSelf = tradsKept.filter((t) => t !== s);
@@ -413,3 +425,27 @@ const stats = {
   koMeaning: words.filter((w) => w.ko).length,
 };
 console.log(stats);
+
+// ---------- 브라우저용 가벼운 데이터 (public/data) ----------
+const PUB = path.join(ROOT, "public", "data");
+fs.mkdirSync(PUB, { recursive: true });
+const charsLite = chars.map((c) => ({
+  s: c.s,
+  t: c.t[0] && c.t[0] !== c.s ? c.t[0] : "",
+  eum: c.hun[0]?.eum ?? "",
+  hun: c.hun[0]?.hun ?? "",
+  py: c.py[0] ?? "",
+  tone: c.tones[0] ?? 0,
+  rank: c.rank,
+  tier: c.tier,
+  st: c.st,
+  ex: c.words.slice(0, 3),
+}));
+const exIds = new Set(charsLite.flatMap((c) => c.ex));
+const shortEn = (en: string) => (en ? `(영) ${en.split(";").slice(0, 2).join(";")}` : "");
+const wordsLite = words
+  .filter((w) => w.lv <= 6 || exIds.has(w.id))
+  .map((w) => ({ s: w.s, t: w.t, py: w.py, spoken: w.spoken, ko: w.ko || shortEn(w.en), sk: w.sk, lv: w.lv, fr: w.fr }));
+fs.writeFileSync(path.join(PUB, "chars-lite.json"), JSON.stringify(charsLite));
+fs.writeFileSync(path.join(PUB, "words-lite.json"), JSON.stringify(wordsLite));
+console.log(`  public/data: 글자 ${charsLite.length}, 단어 ${wordsLite.length}`);
