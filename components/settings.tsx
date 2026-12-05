@@ -23,7 +23,7 @@ const DEFAULTS: Settings = {
   hangulStyle: "learner",
   palette: "default",
   toneMarks: false,
-  speechRate: 0.8,
+  speechRate: 0.7,
 };
 
 const KEY = "lc.settings.v1";
@@ -37,7 +37,10 @@ function read(): Settings {
   if (raw === cacheRaw && cache) return cache;
   cacheRaw = raw;
   try {
-    cache = { ...DEFAULTS, ...(raw ? JSON.parse(raw) : {}) };
+    const saved = raw ? JSON.parse(raw) : {};
+    // 예전 기본값(0.8)이 저장된 경우 새 기본값(0.7)으로 (rv: 저장 형식 버전)
+    if (!saved.rv && saved.speechRate === 0.8) saved.speechRate = DEFAULTS.speechRate;
+    cache = { ...DEFAULTS, ...saved };
   } catch {
     cache = DEFAULTS;
   }
@@ -62,7 +65,7 @@ const Ctx = createContext<{ settings: Settings; update: (p: Partial<Settings>) =
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const settings = useSyncExternalStore(subscribe, read, () => DEFAULTS);
   const update = useCallback((p: Partial<Settings>) => {
-    window.localStorage.setItem(KEY, JSON.stringify({ ...read(), ...p }));
+    window.localStorage.setItem(KEY, JSON.stringify({ ...read(), ...p, rv: 2 }));
     listeners.forEach((l) => l());
   }, []);
 

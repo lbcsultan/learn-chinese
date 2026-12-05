@@ -181,8 +181,8 @@ function playUrl(url: string, rate: number, volume = 1): Playing {
 }
 
 /**
- * 설정의 말하기 속도(0.5~1.2, 기본 0.8)는 합성 음성 기준이다.
- * 녹음은 보통 속도로 또박또박 읽은 것이라 기본값 0.8을 1배로 맞춘다.
+ * 설정의 말하기 속도(0.5~1.2, 기본 0.7)는 합성 음성 기준이다.
+ * 녹음은 0.8을 1배로 맞춘다 (기본 0.7이면 녹음은 약 0.88배로 조금 느리게).
  */
 const recRate = (rate: number) => Math.min(1.2, Math.max(0.5, rate / 0.8));
 
@@ -195,7 +195,7 @@ const sylKey = (pinyin: string, tone: number) => {
  * 단어를 음절 녹음으로 한 음절씩 또박또박 읽는다 (실제 읽는 성조로).
  * 경성은 1성 녹음을 작고 빠르게 붙인다. 녹음이 없는 음절이 있으면 false.
  */
-export async function speakSyllables(py: string[], tones: number[], rate = 0.8): Promise<boolean> {
+export async function speakSyllables(py: string[], tones: number[], rate = 0.7): Promise<boolean> {
   await loadAudioIndex();
   const parts = py
     .map((p, i) => ({ p, t: tones[i] ?? 0 }))
@@ -216,7 +216,7 @@ export async function speakSyllables(py: string[], tones: number[], rate = 0.8):
 }
 
 /** 글자나 단어를 읽는다. 사람 녹음 → (단어) 음절 녹음 이어 읽기 → 합성 음성 순서. 돌려주는 값은 소리 길이(초, 대략). */
-export async function speak(text: string, rate = 0.8): Promise<number> {
+export async function speak(text: string, rate = 0.7): Promise<number> {
   await loadAudioIndex();
   const url = recordingUrl(text);
   if (url) {
