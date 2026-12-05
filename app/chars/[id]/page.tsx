@@ -116,13 +116,13 @@ export default async function CharPage({ params }: PageProps<"/chars/[id]">) {
         {examples.length ? (
           <ul className="grid gap-2 sm:grid-cols-2">
             {examples.map((w) => (
-              <li key={w.s} className="flex items-center gap-4 rounded-xl border border-line bg-card p-3">
+              <li key={w.s} className="flex items-center gap-3 rounded-xl border border-line bg-card p-3 sm:gap-4">
                 <span className="hanzi text-3xl" lang="zh-CN">
                   {w.s}
                 </span>
                 <Pron py={w.py} tones={w.spoken} forceStage={2} />
                 <div className="min-w-0 flex-1 text-sm">
-                  <p className="truncate">{w.ko || shortEn(w.en)}</p>
+                  <p className="break-keep sm:truncate">{w.ko || shortEn(w.en)}</p>
                   {w.sk && (
                     <p className="text-xs text-ink-3">
                       <span className="hanja" lang="ko">

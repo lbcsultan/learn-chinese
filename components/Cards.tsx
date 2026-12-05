@@ -60,9 +60,9 @@ export function WordRow({ w }: { w: WordLite }) {
   const progress = useProgress();
   return (
     <li className="flex items-center gap-3">
-      <span className="hanzi w-24 shrink-0 text-2xl" lang="zh-CN">{w.s}</span>
+      <span className="hanzi shrink-0 text-2xl sm:w-24" lang="zh-CN">{w.s}</span>
       <Pron py={w.py} tones={w.spoken} autoStage={autoStage(progress.items[`w:${w.s}`])} />
-      <span className="min-w-0 flex-1 truncate text-sm">
+      <span className="min-w-0 flex-1 break-keep text-sm sm:truncate">
         {w.ko}
         {w.sk && (
           <span className="ml-2 text-xs text-ink-3">

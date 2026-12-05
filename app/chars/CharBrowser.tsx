@@ -78,7 +78,7 @@ export function CharBrowser() {
                 {p && <span className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${p.reps >= 3 ? "bg-tone-2" : "bg-tone-0"}`} title={p.reps >= 3 ? "익숙함" : "배우는 중"} />}
                 <span className="hanzi text-4xl leading-tight" lang="zh-CN">{c.s}</span>
                 <span className={`text-sm font-semibold tone-${c.tone}`}>{hangul}</span>
-                <span className="truncate text-[11px] text-ink-2">
+                <span className="break-keep text-center text-[11px] leading-tight text-ink-2 sm:truncate">
                   {c.t && <span className="hanja" lang="ko">{c.t} </span>}
                   {c.eum}
                 </span>

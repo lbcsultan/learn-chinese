@@ -62,8 +62,8 @@ export function WordBrowser() {
       <p className="text-xs text-ink-3">{list.length}개</p>
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
         {list.slice(0, limit).map((w) => (
-          <li key={w.s} className="flex items-center gap-4 px-4 py-3">
-            <span className="hanzi w-28 shrink-0 text-2xl" lang="zh-CN">
+          <li key={w.s} className="flex items-center gap-3 px-3 py-3 sm:gap-4 sm:px-4">
+            <span className="hanzi shrink-0 text-2xl sm:w-28" lang="zh-CN">
               {[...w.s].map((ch, i) =>
                 data.charMap.has(ch) ? (
                   <Link key={i} href={`/chars/${ch}`} className="hover:text-accent">{ch}</Link>
@@ -72,11 +72,11 @@ export function WordBrowser() {
                 ),
               )}
             </span>
-            <span className="w-32 shrink-0">
+            <span className="shrink-0 sm:w-32">
               <Pron py={w.py} tones={w.spoken} autoStage={autoStage(progress.items[`w:${w.s}`])} />
             </span>
             <div className="min-w-0 flex-1">
-              <p className={`truncate ${w.ko.startsWith("(영)") ? "text-ink-3" : ""}`}>{w.ko}</p>
+              <p className={`break-keep sm:truncate ${w.ko.startsWith("(영)") ? "text-ink-3" : ""}`}>{w.ko}</p>
               {w.sk && (
                 <p className="text-xs text-ink-3">
                   <span className="hanja" lang="ko">{w.t}</span> {w.sk}
