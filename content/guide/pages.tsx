@@ -63,7 +63,9 @@ export const GUIDE: GuidePage[] = [
     summary: "성모 21개, 운모, 한국인이 헷갈리는 소리",
     Body: () => (
       <>
-        <P>병음(拼音)은 중국어 소리를 로마자로 적는 방법이에요. 영어처럼 읽으면 틀리는 글자가 많아서 따로 익혀야 해요.</P>
+        <P>
+          병음(拼音)은 중국어 소리를 로마자로 적는 방법이에요. 영어처럼 읽으면 틀리는 글자가 많아서 따로 익혀야 해요.
+        </P>
         <H>성모 (첫 자음)</H>
         <Table
           head={["병음", "한글에 가까운 소리", "예"]}
@@ -90,6 +92,21 @@ export const GUIDE: GuidePage[] = [
           <li><b>e</b>: 단독으로는 &quot;어&quot;와 &quot;으&quot; 사이. <Say zh="喝" py={["hē"]} tones={[1]} /> 단, ie·üe에서는 &quot;에&quot;.</li>
           <li><b>zhi·chi·shi·ri·zi·ci·si의 i</b>: &quot;이&quot;가 아니라 &quot;으&quot;에 가까워요. <Say zh="吃" py={["chī"]} tones={[1]} /></li>
         </ul>
+        <H>영어식으로 읽으면 틀리는 철자</H>
+        <P>병음은 로마자를 빌렸을 뿐 영어 발음 규칙과는 따로 정한 표기예요. 지명 Beijing도 &quot;비이징&quot;이 아니라 &quot;뻬이찡&quot;에 가까워요.</P>
+        <Table
+          head={["철자", "영어식으로 읽으면", "실제 소리", "예"]}
+          rows={[
+            ["q / x", "큐 / 엑스", "ㅊ / ㅅ (혀를 평평하게)", <Say key="e" zh="去" py={["qù"]} tones={[4]} />],
+            ["c / z", "ㅋ·ㅅ / 즈", "ㅊ / ㅉ (혀끝을 이 뒤에)", <Say key="e" zh="菜" py={["cài"]} tones={[4]} />],
+            ["b d g j z zh", "목이 울리는 유성음", "목이 울리지 않고 숨도 약함 (된소리처럼)", <Say key="e" zh="八" py={["bā"]} tones={[1]} />],
+            ["h", "가벼운 숨", "목 안쪽을 긁듯 거칠게", <Say key="e" zh="好" py={["hǎo"]} tones={[3]} />],
+            ["ian / yan", "이안 / 얀", "이엔 / 옌", <Say key="e" zh="天" py={["tiān"]} tones={[1]} />],
+            ["ui / iu / un", "우이 / 이우 / 언", "우에이 / 이오우 / 우언 (줄여 쓴 철자)", <Say key="e" zh="对" py={["duì"]} tones={[4]} />],
+            ["ou", "우 (you)", "오우", <Say key="e" zh="狗" py={["gǒu"]} tones={[3]} />],
+            ["-n / -ng", "섞어 읽어도 통함", "받침 ㄴ / ㅇ처럼 꼭 구분 (山 shān ≠ 上 shàng)", <Say key="e" zh="上" py={["shàng"]} tones={[4]} />],
+          ]}
+        />
         <H>표기 규칙 몇 가지</H>
         <ul className="my-3 list-disc space-y-2 pl-6">
           <li>성모 없이 i·u·ü로 시작하면 y·w를 붙여 써요: i → yi, u → wu, ü → yu, ia → ya, uo → wo.</li>
