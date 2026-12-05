@@ -24,6 +24,7 @@ export function toCharLite(c: CharEntry): CharLite {
     rank: c.rank,
     tier: c.tier,
     st: c.st,
+    kw: c.kw,
   };
 }
 

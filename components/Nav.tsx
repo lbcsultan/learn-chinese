@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/tones", label: "성조 훈련" },
   { href: "/chars", label: "글자" },
   { href: "/words", label: "단어" },
+  { href: "/collections", label: "한자 모음" },
   { href: "/tricky", label: "헷갈리는 간체자" },
   { href: "/guide", label: "기초 가이드" },
   { href: "/settings", label: "설정" },

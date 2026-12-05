@@ -26,6 +26,9 @@ export default function Home() {
         <Tile href="/guide" title="기초 가이드" desc="병음, 성조, 간체자의 원리부터 차근차근" />
         <Tile href="/tones" title="성조 훈련" desc="소리를 듣고 성조 색 맞히기" />
         <Tile href="/tricky" title="헷갈리는 간체자" desc="后·发·面처럼 정자로 짐작하기 어려운 글자" />
+        <Tile href="/collections/china-only" title="낯선 상용자" desc="你·吗·找처럼 한국에선 안 쓰는 중국어 상용자" />
+        <Tile href="/collections/sound" title="소리를 적는 한자" desc="吗·呢·吧, 咖啡, 氧처럼 소리를 나타내는 글자" />
+        <Tile href="/guide/simplified" title="간체자 만드는 방법" desc="부수 간화부터 동음 대체까지 9가지" />
       </section>
     </div>
   );

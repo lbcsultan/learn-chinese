@@ -81,6 +81,7 @@ for (const [ch, e] of unihan) {
 
 // 한국에서 쓰는 이체자 (Unihan에 관계가 없는 것)
 const KOREAN_FORM: Record<string, string> = {
+  豐: "豊",
   青: "靑", 清: "淸", 產: "産", 产: "産", 卻: "卻", 却: "卻", 即: "卽", 眾: "衆", 众: "衆", 概: "槪", 既: "旣",
   沉: "沈", 恆: "恆", 恒: "恆", 顏: "顔", 颜: "顔", 污: "汚", 偽: "僞", 伪: "僞", 尚: "尙", 冰: "氷", 貓: "貓", 猫: "貓",
   拋: "拋", 抛: "拋", 噸: "噸", 吨: "噸", 臉: "臉", 脸: "臉",
@@ -128,6 +129,16 @@ for (const [hanja, hanguls] of koWords) {
     });
   }
 }
+/** 한국 한자어 사전에서 이 글자(한국식 자형·이체자 포함)가 들어간 단어 수 */
+function koWordCount(forms: string[]): number {
+  let best = 0;
+  for (const f of forms) {
+    const cands = [f, KOREAN_FORM[f], ...(variantsOf.get(f) ?? [])].filter(Boolean) as string[];
+    for (const c of cands) best = Math.max(best, [...(readingUse.get(c)?.values() ?? [])].reduce((a, b) => a + b, 0));
+  }
+  return best;
+}
+
 function useCount(trad: string, eum: string): number {
   let n = 0;
   for (const [syl, c] of readingUse.get(trad) ?? []) if (sameKoSyllable(syl, eum)) n += c;
@@ -283,6 +294,7 @@ export interface CharEntry {
   tier: 1 | 2 | 3; // 1: ~1000, 2: ~2500, 3: 그 밖
   words: string[]; // 예시 단어 id
   def: string; // 영어 정의 (Unihan, 참고용)
+  kw: number; // 한국 한자어 사전에서 이 글자가 들어간 단어 수
 }
 
 // 한 글자 단어의 병음 (HSK 기준)
@@ -381,6 +393,7 @@ for (const r of hskChars) {
     tier: 3,
     words: [],
     def: u.kDefinition ?? "",
+    kw: koWordCount([s, ...trads]),
   });
 }
 chars.sort((a, b) => (charFreq.get(b.s) ?? 0) - (charFreq.get(a.s) ?? 0));
@@ -440,6 +453,7 @@ const charsLite = chars.map((c) => ({
   tier: c.tier,
   st: c.st,
   ex: c.words.slice(0, 3),
+  kw: c.kw,
 }));
 const exIds = new Set(charsLite.flatMap((c) => c.ex));
 const shortEn = (en: string) => (en ? `(영) ${en.split(";").slice(0, 2).join(";")}` : "");

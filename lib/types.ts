@@ -23,6 +23,8 @@ export interface CharEntry {
   tier: 1 | 2 | 3;
   words: string[];
   def: string;
+  /** 한국 한자어 사전에서 이 글자가 들어간 단어 수 (한국에서 얼마나 쓰는지) */
+  kw: number;
 }
 
 export interface WordEntry {
@@ -51,6 +53,7 @@ export interface CharLite {
   rank: number;
   tier: 1 | 2 | 3;
   st: SimplificationType;
+  kw: number;
 }
 
 /** 목록·퀴즈용으로 줄인 단어 정보 */
