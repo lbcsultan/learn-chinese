@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pron } from "@/components/Pron";
 import { StrokeOrder } from "@/components/StrokeOrder";
+import { WordGloss } from "@/components/WordGloss";
 import { ToneCompare } from "@/components/ToneContour";
 import { SpeakButton } from "@/components/ui";
 import { chars, getChar, getWord, shortEn } from "@/lib/data";
@@ -121,17 +122,7 @@ export default async function CharPage({ params }: PageProps<"/chars/[id]">) {
                   {w.s}
                 </span>
                 <Pron py={w.py} tones={w.spoken} forceStage={2} />
-                <div className="min-w-0 flex-1 text-sm">
-                  <p className="break-keep sm:truncate">{w.ko || shortEn(w.en)}</p>
-                  {w.sk && (
-                    <p className="text-xs text-ink-3">
-                      <span className="hanja" lang="ko">
-                        {w.t}
-                      </span>{" "}
-                      {w.sk}
-                    </p>
-                  )}
-                </div>
+                <WordGloss ko={w.ko || shortEn(w.en)} t={w.t} sk={w.sk} />
                 <SpeakButton text={w.s} />
               </li>
             ))}

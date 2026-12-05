@@ -61,7 +61,7 @@ export function Pron({ py, tones, autoStage = 1, size = "md", forceStage, classN
 
   return (
     <span
-      className={`inline-flex flex-col items-center leading-tight ${stage === 3 ? "cursor-pointer" : ""} ${className}`}
+      className={`inline-flex flex-col items-center leading-[1.1] ${stage === 3 ? "cursor-pointer" : ""} ${className}`}
       onClick={stage === 3 ? () => setReveal((r) => !r) : undefined}
       title={stage === 3 ? "눌러서 한글 발음 보기" : undefined}
     >

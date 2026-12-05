@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Pron } from "@/components/Pron";
+import { WordGloss } from "@/components/WordGloss";
 import { SpeakButton } from "@/components/ui";
 import { useLite } from "@/lib/lite";
 import { parseSyllable } from "@/lib/pinyin";
@@ -75,14 +76,7 @@ export function WordBrowser() {
             <span className="shrink-0 sm:w-32">
               <Pron py={w.py} tones={w.spoken} autoStage={autoStage(progress.items[`w:${w.s}`])} />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className={`break-keep sm:truncate ${w.ko.startsWith("(영)") ? "text-ink-3" : ""}`}>{w.ko}</p>
-              {w.sk && (
-                <p className="text-xs text-ink-3">
-                  <span className="hanja" lang="ko">{w.t}</span> {w.sk}
-                </p>
-              )}
-            </div>
+            <WordGloss ko={w.ko} t={w.t} sk={w.sk} />
             <SpeakButton text={w.s} />
           </li>
         ))}

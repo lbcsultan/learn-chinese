@@ -6,6 +6,7 @@ import { autoStage, useProgress } from "@/lib/progress";
 import type { WordLite } from "@/lib/types";
 import { SIMPLIFICATION_LABEL } from "@/lib/types";
 import { Pron } from "./Pron";
+import { WordGloss } from "./WordGloss";
 import { SpeakButton } from "./ui";
 
 export function CharCard({ c, data }: { c: CharLiteEx; data: LiteData }) {
@@ -62,14 +63,7 @@ export function WordRow({ w }: { w: WordLite }) {
     <li className="flex items-center gap-3">
       <span className="hanzi shrink-0 text-2xl sm:w-24" lang="zh-CN">{w.s}</span>
       <Pron py={w.py} tones={w.spoken} autoStage={autoStage(progress.items[`w:${w.s}`])} />
-      <span className="min-w-0 flex-1 break-keep text-sm sm:truncate">
-        {w.ko}
-        {w.sk && (
-          <span className="ml-2 text-xs text-ink-3">
-            <span className="hanja" lang="ko">{w.t}</span> {w.sk}
-          </span>
-        )}
-      </span>
+      <WordGloss ko={w.ko} t={w.t} sk={w.sk} />
       <SpeakButton text={w.s} />
     </li>
   );
