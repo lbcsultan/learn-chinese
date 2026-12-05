@@ -48,6 +48,15 @@ function recordingUrl(text: string): string | null {
   return index.w.has(text) ? `/audio/w/${encodeURIComponent(text)}.mp3` : null;
 }
 
+// 가벼운 목록에 없는 단어의 발음 { 단어: "he2 jie3" }
+let extraPy: Promise<Record<string, string>> | null = null;
+function loadExtraPy(): Promise<Record<string, string>> {
+  extraPy ??= fetch("/data/words-py.json")
+    .then((r) => (r.ok ? r.json() : {}))
+    .catch(() => ({}));
+  return extraPy;
+}
+
 // ---- 브라우저 음성 합성 ----
 let voice: SpeechSynthesisVoice | null | undefined;
 
@@ -65,9 +74,23 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
   };
 }
 
+/** 중국어 음성이 있는지 (목록이 늦게 채워지는 브라우저가 있어 잠깐 기다린다) */
+async function chineseVoice(): Promise<SpeechSynthesisVoice | null> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+  for (let i = 0; i < 5 && !voice; i++) {
+    voice = pickVoice();
+    if (!voice && window.speechSynthesis.getVoices().length) break; // 목록은 있는데 중국어가 없음
+    if (!voice) await new Promise((r) => setTimeout(r, 100));
+  }
+  return voice ?? null;
+}
+
+/**
+ * 합성 음성으로 읽기. 중국어 음성이 없는 컴퓨터에서 lang만 zh-CN으로 주면
+ * 한국어 음성이 한자를 한국 한자음(和解 → 화해)으로 읽어 버리므로, 그때는 읽지 않는다.
+ */
 function tts(text: string, rate: number): number {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return 0;
-  if (!voice) voice = pickVoice();
+  if (!voice) return 0;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = "zh-CN";
   u.rate = rate;
@@ -223,11 +246,21 @@ export async function speak(text: string, rate = 0.7): Promise<number> {
     const d = await playUrl(url, recRate(rate)).started;
     if (d !== null) return d;
   }
+  const lite = await loadLite();
   if ([...text].length > 1) {
-    const w = (await loadLite()).wordMap.get(text);
+    const w = lite.wordMap.get(text);
     if (w && (await speakSyllables(w.py, w.spoken, rate))) return w.py.length * 0.7;
+    const extra = (await loadExtraPy())[text];
+    if (extra) {
+      const py = extra.split(" ");
+      if (await speakSyllables(py, py.map((x) => (x === "r" ? 0 : Number(x.slice(-1)))), rate)) return py.length * 0.7;
+    }
   }
-  return tts(text, rate);
+  if (await chineseVoice()) return tts(text, rate);
+  // 중국어 음성이 없으면 글자마다 대표 발음의 음절 녹음으로 (문장 부호 등은 건너뜀)
+  const cs = [...text].map((ch) => lite.charMap.get(ch)).filter((c) => !!c);
+  if (cs.length && (await speakSyllables(cs.map((c) => c.py), cs.map((c) => c.tone), rate))) return cs.length * 0.7;
+  return 0;
 }
 
 /** 음절 하나를 정해진 성조로 읽는다 (예: "mā" 또는 "ma", 1). 녹음이 없으면 null. */
