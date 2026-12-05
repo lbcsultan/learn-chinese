@@ -95,3 +95,13 @@ body {
 .bg-tone-3 { background: var(--tone-3); }
 .bg-tone-4 { background: var(--tone-4); }
 .bg-tone-0 { background: var(--tone-0); }
+
+/* 성조 곡선: 재생에 맞춰 그리기 */
+@keyframes contour-draw {
+  from { stroke-dashoffset: 100; }
+  to { stroke-dashoffset: 0; }
+}
+.contour-draw {
+  stroke-dasharray: 100;
+  animation: contour-draw var(--d, 0.6s) ease-out both;
+}

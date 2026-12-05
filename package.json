@@ -9,6 +9,7 @@
     "lint": "eslint",
     "data": "node scripts/build-data.ts",
     "data:fetch": "node scripts/fetch-raw.ts",
+    "audio": "node scripts/build-audio.ts",
     "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {

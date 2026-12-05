@@ -6,7 +6,8 @@ import { Pron, syllableViews, TONE_MARK, TONE_NAME } from "@/components/Pron";
 import { useSettings } from "@/components/settings";
 import { loadLite, useLite, type LiteData } from "@/lib/lite";
 import type { Tone } from "@/lib/pinyin";
-import { speak } from "@/lib/speech";
+import { ToneCompare, ToneContour } from "@/components/ToneContour";
+import { hasRecording, speak } from "@/lib/speech";
 
 type Level = "char" | "word2";
 
@@ -23,7 +24,10 @@ function pickItem(data: LiteData, level: Level): Item {
     const c = pool[Math.floor(Math.random() * pool.length)];
     return { s: c.s, py: [c.py], tones: [c.tone], ko: `${c.hun} ${c.eum}` };
   }
-  const pool = data.words.filter((w) => w.lv <= 2 && w.py.length === 2 && !w.py.includes("r") && !w.ko.startsWith("(영)"));
+  const all = data.words.filter((w) => w.lv <= 2 && w.py.length === 2 && !w.py.includes("r") && !w.ko.startsWith("(영)"));
+  // 사람 녹음이 있는 단어를 우선 (합성 음성은 성조가 덜 또렷함)
+  const recorded = all.filter((w) => hasRecording(w.s));
+  const pool = recorded.length > 50 ? recorded : all;
   const w = pool[Math.floor(Math.random() * pool.length)];
   return { s: w.s, py: w.py, tones: w.spoken, ko: w.ko };
 }
@@ -104,13 +108,21 @@ export default function TonesPage() {
       </div>
 
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-line bg-card p-8">
-        <button
-          onClick={() => speak(item.s, settings.speechRate)}
-          className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-white active:scale-95"
-          aria-label="다시 듣기"
-        >
-          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></svg>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => speak(item.s, settings.speechRate)}
+            className="flex h-20 w-20 items-center justify-center rounded-full bg-accent text-white active:scale-95"
+            aria-label="다시 듣기"
+          >
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M19 5a10 10 0 0 1 0 14" /></svg>
+          </button>
+          <button
+            onClick={() => speak(item.s, settings.speechRate * 0.65)}
+            className="rounded-full border border-line px-3 py-2 text-sm text-ink-2 hover:border-ink-3 active:scale-95"
+          >
+            천천히
+          </button>
+        </div>
         <div className="flex gap-4 text-4xl font-bold">
           {views.map((v, i) => {
             const picked = answer[i];
@@ -133,12 +145,16 @@ export default function TonesPage() {
             <div className="mt-3 flex items-center justify-center gap-4">
               <span className="hanzi text-5xl" lang="zh-CN">{item.s}</span>
               <Pron py={item.py} tones={item.tones} size="lg" forceStage={2} />
+              <span className="flex">
+                {item.tones.map((t, i) => (
+                  <ToneContour key={i} tone={t} size={36} />
+                ))}
+              </span>
             </div>
             <p className="mt-1 text-ink-2">{item.ko}</p>
           </div>
         )}
       </div>
-
       {!done ? (
         <div className="space-y-2">
           <p className="text-center text-sm text-ink-2">
@@ -161,6 +177,13 @@ export default function TonesPage() {
         <button onClick={() => next()} className="w-full rounded-xl bg-ink py-4 text-paper">
           다음 문제
         </button>
+      )}
+      {done && (
+        <div className="space-y-3">
+          {item.py.map((p, i) =>
+            item.tones[i] === 0 ? null : <ToneCompare key={i + p} pinyin={p} highlight={item.tones[i]} title={`${p}: 성조만 바꿔 듣기`} />,
+          )}
+        </div>
       )}
     </div>
   );

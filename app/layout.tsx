@@ -18,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6">{children}</main>
           <footer className="border-t border-line py-6 text-center text-xs text-ink-3">
             <p>
-              데이터 출처: HSK 3.0 목록, Unicode Unihan, libhangul 한자 사전, wordfreq, CC-CEDICT, Make Me a Hanzi ·{" "}
+              데이터 출처: HSK 3.0 목록, Unicode Unihan, libhangul 한자 사전, wordfreq, CC-CEDICT, audio-cmn 녹음, Make Me a Hanzi ·{" "}
               <Link href="/about" className="underline">
                 출처와 라이선스
               </Link>

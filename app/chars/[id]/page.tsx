@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Pron } from "@/components/Pron";
 import { StrokeOrder } from "@/components/StrokeOrder";
+import { ToneCompare } from "@/components/ToneContour";
 import { SpeakButton } from "@/components/ui";
 import { chars, getChar, getWord, shortEn } from "@/lib/data";
 import { SIMPLIFICATION_LABEL } from "@/lib/types";
@@ -84,6 +85,8 @@ export default async function CharPage({ params }: PageProps<"/chars/[id]">) {
               <p className="text-ink-2">한국 한자 사전에 없는 글자예요.</p>
             )}
           </div>
+
+          {c.tones[0] !== 0 && <ToneCompare pinyin={c.py[0]} highlight={c.tones[0]} />}
 
           {(() => {
             const own = getWord(c.s);

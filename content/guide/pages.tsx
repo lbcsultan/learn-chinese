@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ToneCompare } from "@/components/ToneContour";
 import { Check, Say, Table, Tip, ToneSwatches } from "./parts";
 
 export interface GuidePage {
@@ -151,6 +152,16 @@ export const GUIDE: GuidePage[] = [
       <>
         <P>표준 중국어에는 성조가 4개 있고, 짧고 가볍게 읽는 경성이 있어요. 이 앱에서는 성조마다 색이 정해져 있어요.</P>
         <ToneSwatches />
+        <H>먼저 귀로 비교하기</H>
+        <P>
+          같은 소리 &quot;ma&quot;를 성조만 바꿔 읽은 녹음이에요. 버튼을 누르면 높낮이 곡선이 소리에 맞춰 그려져요. 처음에는 &quot;천천히&quot;를 켜고
+          1→4성을 차례로 여러 번 들어 보세요. 다른 소리(예: shi, yi, ba)로도 글자 상세 화면에서 똑같이 비교할 수 있어요.
+        </P>
+        <ToneCompare pinyin="ma" title="mā 엄마 · má 삼 · mǎ 말 · mà 욕하다" />
+        <Tip>
+          <b>구분 요령:</b> 1성은 높게 쭉 (노래 &quot;솔&quot;을 길게), 2성은 &quot;응?&quot; 하고 되물을 때처럼 올리기, 3성은 낮게 깔기,
+          4성은 &quot;야!&quot; 하고 단호하게 내리꽂기. 자기 목소리로 따라 하면서 손으로 곡선을 그리면 훨씬 빨리 익어요.
+        </Tip>
         <P>
           성조 색에 정해진 국제 표준은 없어요. 이 앱은 1성과 2성이 확실히 구분되도록 빨강·초록을 썼고, 많이 쓰이는 중국어 사전 앱과 비슷한
           배치예요. 색을 구분하기 어렵다면 <Link href="/settings" className="underline">설정</Link>에서 색약 친화 팔레트나 성조 기호를 켜세요.

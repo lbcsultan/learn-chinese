@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 const expect = (a: unknown) => ({ toEqual: (b: unknown) => assert.deepEqual(a, b), toBe: (b: unknown) => assert.equal(a, b) });
-import { applySandhi, parseSyllable, splitPinyin, syllableToHangul, toNumbered } from "./pinyin.ts";
+import { applySandhi, parseSyllable, splitPinyin, syllableToHangul, toNumbered, withToneMark } from "./pinyin.ts";
 
 describe("parseSyllable", () => {
   it("reads tone marks and numbers", () => {
@@ -71,4 +71,15 @@ describe("applySandhi", () => {
   it("一+4", () => expect(applySandhi(["一", "样"], [1, 4])).toEqual([2, 4]));
   it("一+1", () => expect(applySandhi(["一", "天"], [1, 1])).toEqual([4, 1]));
   it("第一", () => expect(applySandhi(["第", "一", "天"], [4, 1, 1])).toEqual([4, 1, 1]));
+});
+
+describe("withToneMark", () => {
+  const cases: [string, 0 | 1 | 2 | 3 | 4, string][] = [
+    ["ma", 3, "mǎ"], ["liu", 2, "liú"], ["gui", 4, "guì"], ["lv", 4, "lǜ"], ["xue", 2, "xué"],
+    ["zhou", 1, "zhōu"], ["shuang", 3, "shuǎng"], ["de", 0, "de"], ["er", 4, "èr"],
+  ];
+  for (const [p, t, want] of cases) it(`${p}${t} → ${want}`, () => assert.equal(withToneMark(p, t), want));
+  it("round trips with parseSyllable", () => {
+    for (const [p, t] of cases) assert.equal(toNumbered(withToneMark(p, t)), p + (t || 5));
+  });
 });

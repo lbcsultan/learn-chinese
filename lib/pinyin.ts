@@ -335,3 +335,21 @@ export function toNumbered(syllable: string): string {
   const s = parseSyllable(syllable);
   return s.plain.replace("ü", "v") + (s.erhua ? "r" : "") + (s.tone === 0 ? "5" : String(s.tone));
 }
+
+const MARK_OF: Record<string, string[]> = {
+  a: ["a", "ā", "á", "ǎ", "à"], e: ["e", "ē", "é", "ě", "è"], i: ["i", "ī", "í", "ǐ", "ì"],
+  o: ["o", "ō", "ó", "ǒ", "ò"], u: ["u", "ū", "ú", "ǔ", "ù"], ü: ["ü", "ǖ", "ǘ", "ǚ", "ǜ"],
+};
+
+/** 성조 부호 붙이기: ("ma", 3) → "mǎ", ("liu", 2) → "liú", ("lü", 4) → "lǜ" */
+export function withToneMark(plain: string, tone: Tone): string {
+  const s = plain.replace(/v/g, "ü");
+  if (tone === 0) return s;
+  let idx = s.search(/[ae]/);
+  if (idx < 0) idx = s.indexOf("ou");
+  if (idx < 0) {
+    for (let i = s.length - 1; i >= 0; i--) if (MARK_OF[s[i]]) { idx = i; break; }
+  }
+  if (idx < 0) return s;
+  return s.slice(0, idx) + MARK_OF[s[idx]][tone] + s.slice(idx + 1);
+}
