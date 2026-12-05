@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InstallGuide } from "@/components/Pwa";
 import { Dashboard } from "./Dashboard";
 
 export default function Home() {
@@ -19,6 +20,8 @@ export default function Home() {
           <Example s="银行" t="銀行" ko="인" ko2="항" t1={2} t2={2} py="yínháng" mean="은행" />
         </div>
       </section>
+
+      <InstallGuide compact />
 
       <Dashboard />
 

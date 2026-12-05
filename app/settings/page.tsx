@@ -1,6 +1,7 @@
 "use client";
 
 import { Pron } from "@/components/Pron";
+import { InstallGuide } from "@/components/Pwa";
 import { useSettings, type Settings } from "@/components/settings";
 import { resetProgress } from "@/lib/progress";
 import { speak } from "@/lib/speech";
@@ -102,6 +103,11 @@ export default function SettingsPage() {
           <button onClick={() => speak("你好，我是学生。", settings.speechRate)} className="underline">들어 보기</button>
         </p>
         <p className="text-xs text-ink-3">발음은 브라우저의 중국어 음성을 사용해요. 기기에 따라 음질이 다를 수 있어요.</p>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-bold">앱으로 설치</h2>
+        <InstallGuide />
       </section>
 
       <section className="space-y-3">
