@@ -101,64 +101,9 @@ function tts(text: string, rate: number): number {
 }
 
 // ---- 녹음 재생 ----
-// 녹음마다 음량이 최대 14dB까지 달라서(작게 녹음된 단어가 뭉개져 들림), 재생할 때 파일마다 음량을 맞춘다.
-// HTMLAudioElement → 게인 → 리미터 → 스피커. 느리게 재생해도 음높이(성조)는 그대로 둔다.
-const TARGET_DB = -12; // 말소리 구간의 평균 크기 목표
-let ctx: AudioContext | null = null;
-let limiter: DynamicsCompressorNode | null = null;
-const gainCache = new Map<string, Promise<number>>();
-
-function audioCtx(): AudioContext | null {
-  if (typeof window === "undefined" || !("AudioContext" in window)) return null;
-  if (!ctx) {
-    ctx = new AudioContext();
-    limiter = ctx.createDynamicsCompressor();
-    limiter.threshold.value = -3;
-    limiter.knee.value = 0;
-    limiter.ratio.value = 20;
-    limiter.attack.value = 0.002;
-    limiter.release.value = 0.08;
-    limiter.connect(ctx.destination);
-  }
-  return ctx;
-}
-
-/** 파일을 풀어서 말소리 구간(큰 쪽 30%의 20ms 구간) 평균 크기를 재고, 목표에 맞출 배율을 구한다 */
-function gainFor(url: string): Promise<number> {
-  let p = gainCache.get(url);
-  if (!p) {
-    const c = audioCtx();
-    p = !c
-      ? Promise.resolve(1)
-      : fetch(url)
-          .then((r) => r.arrayBuffer())
-          .then((b) => c.decodeAudioData(b))
-          .then((buf) => {
-            const d = buf.getChannelData(0);
-            const fr = Math.floor(buf.sampleRate * 0.02);
-            const rms: number[] = [];
-            let peak = 0;
-            for (let i = 0; i + fr <= d.length; i += fr) {
-              let sum = 0;
-              for (let j = i; j < i + fr; j++) {
-                sum += d[j] * d[j];
-                peak = Math.max(peak, Math.abs(d[j]));
-              }
-              rms.push(Math.sqrt(sum / fr));
-            }
-            rms.sort((a, b) => b - a);
-            const top = rms.slice(0, Math.max(1, Math.ceil(rms.length * 0.3)));
-            const loudDb = 20 * Math.log10(top.reduce((a, b) => a + b, 0) / top.length || 1e-4);
-            const peakDb = 20 * Math.log10(peak || 1e-4);
-            // 리미터가 6dB 넘게 눌러야 할 만큼은 키우지 않는다
-            const db = Math.max(-6, Math.min(TARGET_DB - loudDb, 12, -peakDb + 6));
-            return 10 ** (db / 20);
-          })
-          .catch(() => 1);
-    gainCache.set(url, p);
-  }
-  return p;
-}
+// 녹음 파일은 빌드할 때(scripts/build-audio.ts) 음량을 맞춰 두었으므로 그냥 <audio>로 재생한다.
+// 예전처럼 Web Audio로 키우고 리미터로 누르면 휴대폰 스피커에서 소리가 찢어지고,
+// iOS에서는 AudioContext를 거치면 지직거리는 문제도 있다.
 
 let current: HTMLAudioElement | null = null;
 let playId = 0;
@@ -181,19 +126,10 @@ function playUrl(url: string, rate: number, volume = 1): Playing {
   a.addEventListener("ended", () => endedResolve(), { once: true });
   a.addEventListener("pause", () => endedResolve(), { once: true });
   const started = (async () => {
-    const c = audioCtx();
-    const g = await Promise.race([gainFor(url), new Promise<number>((r) => setTimeout(() => r(1), 400))]);
     if (my !== playId) return null; // 그사이 다른 소리를 눌렀다
     a.src = url;
     a.playbackRate = rate;
-    if (c && limiter) {
-      if (c.state === "suspended") await c.resume();
-      const gain = c.createGain();
-      gain.gain.value = g * volume;
-      c.createMediaElementSource(a).connect(gain).connect(limiter);
-    } else {
-      a.volume = Math.min(1, volume);
-    }
+    a.volume = Math.min(1, volume); // iOS는 무시한다 (경성 음절이 덜 작아질 뿐)
     return new Promise<number | null>((resolve) => {
       a.addEventListener("playing", () => resolve(Number.isFinite(a.duration) ? a.duration / rate : 0.8 / rate), { once: true });
       a.addEventListener("error", () => { resolve(null); endedResolve(); }, { once: true });
@@ -205,9 +141,10 @@ function playUrl(url: string, rate: number, volume = 1): Playing {
 
 /**
  * 설정의 말하기 속도(0.5~1.2, 기본 0.7)는 합성 음성 기준이다.
- * 녹음은 0.8을 1배로 맞춘다 (기본 0.7이면 녹음은 약 0.88배로 조금 느리게).
+ * 녹음은 기본값 0.7을 1배로 맞춘다. 녹음을 늘이거나 줄이면(음높이 유지 처리) 휴대폰에서 소리가 거칠어지므로
+ * 기본 속도에서는 원래 빠르기 그대로 재생한다.
  */
-const recRate = (rate: number) => Math.min(1.2, Math.max(0.5, rate / 0.8));
+const recRate = (rate: number) => Math.min(1.2, Math.max(0.5, Math.round((rate / 0.7) * 100) / 100));
 
 const sylKey = (pinyin: string, tone: number) => {
   // 儿化 음절(huār)은 r을 뺀 음절 녹음으로 읽는다
