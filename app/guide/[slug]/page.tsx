@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { GUIDE, getGuide } from "@/content/guide/pages";
 
@@ -11,7 +12,16 @@ export async function generateMetadata({ params }: PageProps<"/guide/[slug]">) {
   return { title: `${getGuide(slug)?.title ?? "가이드"} · 간체자 한걸음` };
 }
 
-export default async function GuidePage({ params }: PageProps<"/guide/[slug]">) {
+// params 를 읽는 부분은 Suspense 안에 둔다 (Cache Components 즉시 이동 규칙)
+export default function GuidePage({ params }: PageProps<"/guide/[slug]">) {
+  return (
+    <Suspense fallback={<p className="text-ink-3">불러오는 중…</p>}>
+      <GuideArticle params={params} />
+    </Suspense>
+  );
+}
+
+async function GuideArticle({ params }: { params: PageProps<"/guide/[slug]">["params"] }) {
   const { slug } = await params;
   const g = getGuide(slug);
   if (!g) notFound();

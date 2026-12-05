@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Pron } from "@/components/Pron";
 import { StrokeOrder } from "@/components/StrokeOrder";
@@ -20,7 +21,16 @@ export async function generateMetadata({ params }: PageProps<"/chars/[id]">) {
 
 const TIER_LABEL = { 1: "1구간 (상위 1,000자)", 2: "2구간 (상위 2,500자)", 3: "3구간" };
 
-export default async function CharPage({ params }: PageProps<"/chars/[id]">) {
+// params 를 읽는 부분은 Suspense 안에 둔다 (Cache Components 즉시 이동 규칙)
+export default function CharPage({ params }: PageProps<"/chars/[id]">) {
+  return (
+    <Suspense fallback={<p className="text-ink-3">불러오는 중…</p>}>
+      <CharDetail params={params} />
+    </Suspense>
+  );
+}
+
+async function CharDetail({ params }: { params: PageProps<"/chars/[id]">["params"] }) {
   const { id } = await params;
   const c = getChar(decodeURIComponent(id));
   if (!c) notFound();
