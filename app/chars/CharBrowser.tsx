@@ -72,7 +72,7 @@ export function CharBrowser() {
             <li key={c.s}>
               <Link
                 href={`/chars/${c.s}`}
-                className="relative flex flex-col items-center rounded-xl border border-line bg-card px-1 py-2 hover:border-ink-3"
+                className="relative flex flex-col items-center rounded-xl border border-line bg-card px-1 py-2 transition-transform duration-150 hover:z-10 hover:scale-150 hover:border-ink-3 hover:shadow-xl focus-visible:z-10 focus-visible:scale-150 motion-reduce:transition-none"
               >
                 <span className="absolute left-1.5 top-1 text-[10px] text-ink-3">{c.rank}</span>
                 {p && <span className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ${p.reps >= 3 ? "bg-tone-2" : "bg-tone-0"}`} title={p.reps >= 3 ? "익숙함" : "배우는 중"} />}
