@@ -28,6 +28,21 @@ const chars: { s: string; py: string; tone: number }[] = JSON.parse(fs.readFileS
 const words: { s: string }[] = JSON.parse(fs.readFileSync(path.join(ROOT, "public/data/words-lite.json"), "utf8"));
 
 fs.rmSync(OUT, { recursive: true, force: true });
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(
+  path.join(OUT, "README.txt"),
+  [
+    "Pronunciation recordings / 발음 녹음",
+    "",
+    "Source: audio-cmn  https://github.com/hugolpz/audio-cmn",
+    "License: CC BY-SA (https://creativecommons.org/licenses/by-sa/4.0/)",
+    "- s/  : syllable recordings by Chen Wang (audio-cmn \"syllabs\", 64k)",
+    "- w/  : word and character recordings by Yue Tan (SWAC / Shtooka, audio-cmn \"hsk\", 64k)",
+    "Compression and file naming by Hugo Lopez (audio-cmn). Files renamed for this app",
+    "by scripts/build-audio.ts; audio content is unchanged.",
+    "",
+  ].join("\n"),
+);
 fs.mkdirSync(path.join(OUT, "s"), { recursive: true });
 fs.mkdirSync(path.join(OUT, "w"), { recursive: true });
 

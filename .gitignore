@@ -43,6 +43,3 @@ next-env.d.ts
 # 원천 데이터 (scripts/fetch-raw.ts 로 내려받음)
 /raw/
 
-# 발음 녹음 (scripts/build-audio.ts 로 생성, 약 76MB)
-/public/audio/
-/public/data/audio.json
