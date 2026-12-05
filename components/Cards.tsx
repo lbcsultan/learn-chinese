@@ -82,7 +82,10 @@ export function WordCard({ w, data }: { w: WordLite; data: LiteData }) {
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="hanzi text-7xl leading-none" lang="zh-CN">{w.s}</div>
         <Pron py={w.py} tones={w.spoken} size="xl" autoStage={autoStage(progress.items[`w:${w.s}`])} />
-        <SpeakButton text={w.s} label="듣기" />
+        <div className="flex gap-2">
+          <SpeakButton text={w.s} label="듣기" />
+          <SpeakButton text={w.s} label="또박또박" syllables={{ py: w.py, tones: w.spoken }} />
+        </div>
         <p className="text-2xl font-semibold">{w.ko}</p>
         {w.sk && (
           <p className="text-ink-2">

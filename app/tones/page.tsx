@@ -7,7 +7,7 @@ import { useSettings } from "@/components/settings";
 import { loadLite, useLite, type LiteData } from "@/lib/lite";
 import type { Tone } from "@/lib/pinyin";
 import { ToneCompare, ToneContour } from "@/components/ToneContour";
-import { hasRecording, speak } from "@/lib/speech";
+import { hasRecording, speak, speakSyllables } from "@/lib/speech";
 
 type Level = "char" | "word2";
 
@@ -122,6 +122,14 @@ export default function TonesPage() {
           >
             천천히
           </button>
+          {item.py.length > 1 && (
+            <button
+              onClick={() => void speakSyllables(item.py, item.tones, settings.speechRate)}
+              className="rounded-full border border-line px-3 py-2 text-sm text-ink-2 hover:border-ink-3 active:scale-95"
+            >
+              또박또박
+            </button>
+          )}
         </div>
         <div className="flex gap-4 text-4xl font-bold">
           {views.map((v, i) => {
